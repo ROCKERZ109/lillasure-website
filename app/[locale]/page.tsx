@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import { Product } from "@/types";
 import Shimmer from "@/components/Shimmer";
 import { useTranslations } from "next-intl";
-import KanelbullensBanner from "@/components/KanelbullensBanner";
 
 export default function HomePage() {
   const t = useTranslations('home');
@@ -94,8 +93,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      <KanelbullensBanner />
 
       {/* Featured Products */}
       <section className="py-10 bg-black">

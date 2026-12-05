@@ -89,7 +89,7 @@ export const products: Product[] = [
 ];
 
 export const storeHours: StoreHours[] = [
-  { day: "Måndag", open: "", close: "", closed: true },
+  { day: "Måndag", open: "07:00", close: "18:00" },
   { day: "Tisdag", open: "07:00", close: "18:00" },
   { day: "Onsdag", open: "07:00", close: "18:00" },
   { day: "Torsdag", open: "07:00", close: "18:00" },
@@ -99,7 +99,7 @@ export const storeHours: StoreHours[] = [
 ];
 
 export const storeHoursEn: StoreHours[] = [
-  { day: "Monday", open: "", close: "", closed: true },
+  { day: "Monday", open: "07:00", close: "18:00" },
   { day: "Tuesday", open: "07:00", close: "18:00" },
   { day: "Wednesday", open: "07:00", close: "18:00" },
   { day: "Thursday", open: "07:00", close: "18:00" },

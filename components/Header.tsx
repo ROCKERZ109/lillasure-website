@@ -6,7 +6,6 @@ import { Menu, X, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartContext";
 import CartDrawer from "./CartDrawer";
 import { cn } from "@/lib/utils";
-import KanelbullensBanner from "./KanelbullensBanner";
 import { useTranslations } from "next-intl";
 import LocaleSwitcher from "./LocaleSwitcher";
 
@@ -153,8 +152,6 @@ export default function Header() {
             </div>
           </div>
         </div>
-
-        <KanelbullensBanner compact />
 
       </header>
 

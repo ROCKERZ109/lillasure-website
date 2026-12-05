@@ -47,7 +47,7 @@
     },
     "hero": {
       "cta": "Beställ Online",
-      "hours_short": "Tis-Sön öppet",
+      "hours_short": "Öppet varje dag",
       "location": "Kålltorp, Göteborg",
       "method": "Stenugnsbakat",
       "subtitle": "Vi har bakat bröd i Kålltorp sedan 2014. Varje limpa är fylld med kärlek, formas för hand och bakas i en stenugn med lokalt utvalda ingredienser",
@@ -152,7 +152,7 @@
       "address_subtitle": "I hjärtat av Kålltorp",
       "open_map": "Öppna i Google Maps →",
       "hours_title": "Öppettider",
-      "hours_subtitle": "Stängt Måndag",
+      "hours_subtitle": "Öppet varje dag",
       "closed": "Stängt",
       "map_placeholder": {
         "title": "Hitta till oss",
@@ -176,7 +176,7 @@
       "items": {
         "corporate": {
           "question": "Kan jag beställa till företagsevent?",
-          "answer": "Absolut! Under Kanelbullens dag kostar kanelbullar 32 kr/st även vid större beställningar. Kontakta oss minst en vecka i förväg för företagsevent och större upplägg."
+          "answer": "Absolut! Kontakta oss minst en vecka i förväg för företagsevent och större upplägg."
         },
         "gluten": {
           "question": "Har ni glutenfria alternativ?",
@@ -404,7 +404,7 @@
     },
     "errors": {
       "submit_failed": "Det gick inte att skicka beställningen. Kontrollera att du har internetanslutning och försök igen.",
-      "campaign_invalid": "Kontrollera kampanjdatumet: 2–4 oktober gäller endast kampanjsortimentet och 5 oktober endast kanelbullar, minst 10 st."
+      "pickup_unavailable": "Datumet eller tiden för avhämtning är inte längre tillgänglig. Välj ett annat alternativ."
     }
   }
 ,
