@@ -47,7 +47,7 @@
     },
     "hero": {
       "cta": "Order Online",
-      "hours_short": "Open Tue-Sun",
+      "hours_short": "Open every day",
       "location": "Kålltorp, Gothenburg",
       "method": "Stone-oven baked",
       "subtitle": "We have been baking bread in Kålltorp since 2014. Every loaf is filled with love, shaped by hand, and baked in a stone oven with locally selected ingredients.",
@@ -150,7 +150,7 @@
       "address_subtitle": "In the heart of Kålltorp",
       "open_map": "Open in Google Maps →",
       "hours_title": "Opening Hours",
-      "hours_subtitle": "Closed Monday",
+      "hours_subtitle": "Open every day",
       "closed": "Closed",
       "map_placeholder": {
         "title": "Find Us",
@@ -174,7 +174,7 @@
       "items": {
         "corporate": {
           "question": "Can I order for corporate events?",
-          "answer": "Absolutely! During Kanelbullens dag, cinnamon buns are 32 SEK each, including larger orders. Contact us at least one week in advance for corporate events and larger arrangements."
+          "answer": "Absolutely! Contact us at least one week in advance for corporate events and larger arrangements."
         },
         "gluten": {
           "question": "Do you have gluten-free options?",
@@ -397,7 +397,7 @@
     },
     "errors": {
       "submit_failed": "Could not submit the order. Please check your internet connection and try again.",
-      "campaign_invalid": "Check the campaign date: 2–4 October allows only the campaign range, and 5 October allows only cinnamon buns, with a minimum of 10."
+      "pickup_unavailable": "That pickup date or time is no longer available. Please choose another."
     }
   },
   "product_card": {

@@ -1,7 +1,6 @@
 "use client";
 
-import { SetStateAction, Suspense, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { SetStateAction, Suspense, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import {
   ArrowLeft,
@@ -30,11 +29,9 @@ import {
   getDayOfWeek,
 } from "@/lib/utils";
 import { createOrder } from "@/lib/orders";
-import { getProducts } from "@/lib/product";
 import type { CustomerInfo, OrderItem } from "@/types";
-import { dayLabels, dayLabelsEn, FETTISDAGEN_DATE, FETTISDAGEN_MIN_KREMLA, KANELBULLENS_DAY_END, KANELBULLENS_DAY_MIN_BUNS, KANELBULLENS_DAY_START } from "@/types";
+import { dayLabels, dayLabelsEn, FETTISDAGEN_DATE, FETTISDAGEN_MIN_KREMLA } from "@/types";
 import { useTranslations, useLocale } from "next-intl";
-import { strong } from "framer-motion/client";
 
 type Step = "cart" | "pickup" | "details" | "confirm";
 
@@ -42,15 +39,12 @@ function OrderPageContent() {
   const t = useTranslations('order');
   const {
     state,
-    addItem,
     removeItem,
     updateQuantity,
     clearCart,
     totalAmount,
   } = useCart();
   const locale = useLocale()
-  const searchParams = useSearchParams();
-  const campaignProductRequested = useRef(false);
   const [currentStep, setCurrentStep] = useState<Step>("cart");
   const [pickupDate, setPickupDate] = useState("");
   const [pickupTime, setPickupTime] = useState("");
@@ -76,37 +70,6 @@ function OrderPageContent() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [currentStep, orderComplete]);
 
-  useEffect(() => {
-    const requestedQuantity = Number(searchParams.get("kanelbulle"));
-    if (!Number.isFinite(requestedQuantity) || requestedQuantity < 1 || campaignProductRequested.current) return;
-
-    campaignProductRequested.current = true;
-    const alreadyInCart = state.items.some((item) => {
-      const swedishName = item.product.nameSv.trim().toLocaleLowerCase("sv-SE");
-      const englishName = item.product.name.trim().toLocaleLowerCase("en-US");
-      return swedishName === "kanelbulle" || englishName === "cinnamon bun";
-    });
-
-    if (alreadyInCart) return;
-
-    getProducts().then((products) => {
-      const kanelbulle = products.find((product) => {
-        const swedishName = product.nameSv.trim().toLocaleLowerCase("sv-SE");
-        const englishName = product.name.trim().toLocaleLowerCase("en-US");
-        return swedishName === "kanelbulle" || englishName === "cinnamon bun";
-      });
-
-      if (kanelbulle) {
-        addItem(kanelbulle);
-        if (requestedQuantity > 1) {
-          updateQuantity(kanelbulle.id, requestedQuantity);
-        }
-      }
-    }).catch((loadError) => {
-      console.error("Could not load Kanelbulle from the campaign banner:", loadError);
-    });
-  }, [addItem, searchParams, state.items]);
-
   // Defined inside component to use translations
   const steps: { id: Step; label: string; number: number }[] = [
     { id: "cart", label: t('steps.cart'), number: 1 },
@@ -115,58 +78,9 @@ function OrderPageContent() {
     { id: "confirm", label: t('steps.confirm'), number: 4 },
   ];
 
-  const isKanelbullensDayCampaign = pickupDate >= KANELBULLENS_DAY_START && pickupDate <= KANELBULLENS_DAY_END;
-  const normalizeProductName = (value: string) => value
-      .trim()
-      .toLocaleLowerCase("sv-SE")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[\/|_-]+/g, " ")
-      .replace(/\s+/g, " ");
-
-  const getProductNames = (product: typeof state.items[number]["product"]) => [
-    normalizeProductName(product.nameSv),
-    normalizeProductName(product.name),
-  ];
-
-  const isKanelbulle = (product: typeof state.items[number]["product"]) =>
-    getProductNames(product).some((name) => ["kanelbulle", "cinnamon bun"].includes(name));
-
-  const isCampaignProduct = (product: typeof state.items[number]["product"]) => {
-    const productNames = getProductNames(product);
-    const allowedNames = new Set([
-      "sesamfralla",
-      "sesam fralla",
-      "sesamefralla",
-      "sesame roll",
-      "lilla sur original",
-      "lillasuroriginal",
-      "kremla",
-      "grotta",
-      "hallon mandel grotta",
-      "hallonmandelgrotta",
-      "raspberry almond grotta",
-      "raspberryalmondgrotta",
-      "cookie",
-      "choklad chip cookie",
-      "chokladchipcookie",
-      "chocolate chip cookie",
-      "chocolatechipcookie",
-    ]);
-
-    return isKanelbulle(product) || productNames.some((name) => allowedNames.has(name));
-  };
-
   const unavailableItems = state.items.filter((item) => {
     if (!pickupDate) return false;
     const selectedDay = getDayOfWeek(pickupDate);
-
-    if (isKanelbullensDayCampaign) {
-      const isMondayCampaign = pickupDate === KANELBULLENS_DAY_END;
-      const isAllowed = isMondayCampaign ? isKanelbulle(item.product) : isCampaignProduct(item.product);
-
-      return !isAllowed;
-    }
 
     // If availableDays is empty/undefined, it's available every day
     if (!item.product.availableDays || item.product.availableDays.length === 0) {
@@ -176,12 +90,6 @@ function OrderPageContent() {
   });
 
   const hasAvailabilityConflict = unavailableItems.length > 0;
-  const campaignBunCount = state.items.reduce(
-      (total, item) => total + (isKanelbulle(item.product) ? item.quantity : 0),
-    0
-  );
-  const hasCampaignMinimumConflict = isKanelbullensDayCampaign && campaignBunCount < KANELBULLENS_DAY_MIN_BUNS;
-  const hasCampaignProductConflict = isKanelbullensDayCampaign && unavailableItems.length > 0;
   const currentStepIndex = steps.findIndex((s) => s.id === currentStep);
 
   const canProceed = () => {
@@ -190,7 +98,7 @@ function OrderPageContent() {
         return state.items.length > 0;
       case "pickup":
         if (isFettisdagenSelected) return false;
-        return pickupDate && pickupTime && !hasAvailabilityConflict && !hasCampaignMinimumConflict;
+        return pickupDate && pickupTime && !hasAvailabilityConflict;
       case "details":
         return (
           customerInfo.name.trim() &&
@@ -222,8 +130,11 @@ function OrderPageContent() {
 
   const handleSubmitOrder = async () => {
     if (!canProceed()) return;
-    if (hasCampaignProductConflict || hasCampaignMinimumConflict) {
-      setError(t('errors.campaign_invalid'));
+    if (!getAvailablePickupDates(75).includes(pickupDate) || !getAvailablePickupTimes(pickupDate).includes(pickupTime)) {
+      setError(t('errors.pickup_unavailable'));
+      setCurrentStep("pickup");
+      setPickupDate("");
+      setPickupTime("");
       return;
     }
     setIsSubmitting(true);
@@ -341,7 +252,6 @@ function OrderPageContent() {
             <p className="text-crust-200">
               {t('header.subtitle')}
             </p>
-            <p className="mt-3 text-sm text-amber-300">{t('pickup.kanelbullens_day.notice')}</p>
           </div>
 
           {/* Progress Steps */}
@@ -473,9 +383,7 @@ function OrderPageContent() {
                   {t('pickup.title')}
                 </h2>
                 <h3 className="font-display text-md text-crust-600 mb-3">
-                  {isKanelbullensDayCampaign
-                    ? t('pickup.kanelbullens_day.notice')
-                    : `${t('pickup.tomorrow')} ${(new Date().getDay() == 6 || new Date().getDay() == 7) ? "14.00" : "16.00"}`}
+                  {t('pickup.tomorrow')} 18:00
                 </h3>
                 <div className="space-y-6">
                   {/* Date Selection */}
@@ -502,12 +410,10 @@ function OrderPageContent() {
                         </div>
                         <div className="flex-1">
                           <h3 className="text-red-200 font-semibold mb-1 font-body max-sm:text-sm" >
-                            {isKanelbullensDayCampaign ? t('pickup.campaign_conflict.title') : t('pickup.conflict.title')}
+                            {t('pickup.conflict.title')}
                           </h3>
                           <p className="text-sm text-red-300/80 mb-3 font-body max-sm:text-xs">
-                            {isKanelbullensDayCampaign
-                              ? t('pickup.campaign_conflict.description', { day: locale == "sv" ? dayLabels[getDayOfWeek(pickupDate)] : dayLabelsEn[getDayOfWeek(pickupDate)] })
-                              : t('pickup.conflict.description', { day: locale == "sv" ? dayLabels[getDayOfWeek(pickupDate)] : dayLabelsEn[getDayOfWeek(pickupDate)] })}
+                            {t('pickup.conflict.description', { day: locale == "sv" ? dayLabels[getDayOfWeek(pickupDate)] : dayLabelsEn[getDayOfWeek(pickupDate)] })}
                           </p>
                           <ul className="space-y-1">
                             {unavailableItems.map((item) => (
@@ -518,16 +424,10 @@ function OrderPageContent() {
                             ))}
                           </ul>
                           <p className="text-xs text-red-400/60 mt-4 italic font-body max-sm:text-xs">
-                            {isKanelbullensDayCampaign ? t('pickup.campaign_conflict.tip') : t('pickup.conflict.tip')}
+                            {t('pickup.conflict.tip')}
                           </p>
                         </div>
                       </div>
-                    </div>
-                  )}
-
-                  {pickupDate && isKanelbullensDayCampaign && hasCampaignMinimumConflict && (
-                    <div className="rounded-xl border border-amber-500/50 bg-amber-950/30 p-4 text-sm text-amber-200">
-                      {t('pickup.kanelbullens_day.minimum_error', { count: KANELBULLENS_DAY_MIN_BUNS })}
                     </div>
                   )}
 
