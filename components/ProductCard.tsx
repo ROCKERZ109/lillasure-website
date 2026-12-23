@@ -14,11 +14,14 @@ interface ProductCardProps {
   showAvailableDays?: boolean;
 }
 
+const daysOfWeek: DayOfWeek[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
 export default function ProductCard({ product, featured, showAvailableDays }: ProductCardProps) {
   const [showVariantSelector, setShowVariantSelector] = useState(false);
   const t = useTranslations('product_card');
   const { addItem, openCart } = useCart();
   const locale = useLocale();
+  const availableEveryDay = !product.availableDays?.length || daysOfWeek.every((day) => product.availableDays?.includes(day));
 
   const handleAddToCart = () => {
     // ✅ If product has variants, show selector
@@ -128,7 +131,7 @@ export default function ProductCard({ product, featured, showAvailableDays }: Pr
             className={cn(
               "text-crust-200 leading-relaxed mb-4 font-body overflow-auto",
               featured ? "text-base" : "text-sm",
-              !featured 
+              !featured
             )}
           >
             {locale === "sv" ? product.descriptionSv : product.description}
@@ -154,14 +157,14 @@ export default function ProductCard({ product, featured, showAvailableDays }: Pr
           )}
 
           {/* Available Days as Tags */}
-          {showAvailableDays && product.availableDays && product.availableDays.length > 0 && product.availableDays.length < 7 && (
+          {showAvailableDays && !availableEveryDay && (
             <div className="mb-3">
               <div className="flex items-center gap-1.5 mb-2">
                 <Calendar className="w-3 h-3 text-amber-200" />
                 <span className="text-xs text-amber-200">{t('availability.label')}</span>
               </div>
               <div className="flex flex-wrap gap-1">
-                {(["tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as DayOfWeek[]).map((day) => {
+                {daysOfWeek.map((day) => {
                   const isAvailable = product.availableDays?.includes(day);
                   return (
                     <span
@@ -182,7 +185,7 @@ export default function ProductCard({ product, featured, showAvailableDays }: Pr
           )}
 
           {/* Available Days: All Days */}
-          {showAvailableDays && product.availableDays && product.availableDays.length == 0 && (
+          {showAvailableDays && availableEveryDay && (
             <div className="mb-3">
               <div className="flex flex-row items-center gap-1.5 mb-2">
                 <Calendar className="w-3 h-3 text-amber-200" />

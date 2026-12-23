@@ -1,6 +1,13 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore, connectFirestoreEmulator} from "firebase/firestore";
 import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
+if (
+  process.env.NEXT_PUBLIC_TEST_MODE === "true" &&
+  (process.env.NEXT_PUBLIC_PRODUCT_DATABASE !== "test-products" ||
+    process.env.NEXT_PUBLIC_ORDER_DATABASE !== "test-orders")
+) {
+  throw new Error("Test mode requires the test-products and test-orders collections.");
+}
 // Firebase configuration - replace with your own values
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
